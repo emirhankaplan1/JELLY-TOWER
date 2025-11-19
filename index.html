@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>JELLY TOWERS FIXED</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
+
+        * { 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+            touch-action: none;
+            user-select: none; -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0; padding: 0; 
+            width: 100vw; height: 100vh;
+            background: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%);
+            font-family: 'Fredoka One', cursive; 
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+        }
+
+        /* --- DEKORATİF ARKA PLAN --- */
+        .bg-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; }
+        
+        .sun-character {
+            position: absolute; top: -30px; right: -30px; width: 150px; height: 150px;
+            background: #FDB813; border-radius: 50%; box-shadow: 0 0 40px #FDB813;
+            animation: sunSpin 30s linear infinite;
+        }
+        .sun-face { position: relative; width: 100%; height: 100%; }
+        .sun-glasses { position: absolute; top: 40%; left: 20%; width: 60%; height: 20%; background: #333; border-radius: 0 0 20px 20px; }
+        .sun-glasses::before, .sun-glasses::after { content: ''; position: absolute; top: -8px; width: 45%; height: 120%; background: #333; border-radius: 50%; }
+        .sun-glasses::after { right: 0; }
+        .sun-glasses-bridge { position: absolute; top: 0; left: 45%; width: 10%; height: 5px; background: #333; }
+        .sun-smile { position: absolute; bottom: 25%; left: 35%; width: 30%; height: 15%; border-bottom: 5px solid #333; border-radius: 50%; }
+        .sun-ray { position: absolute; top: 50%; left: 50%; width: 200%; height: 10px; background: rgba(253, 184, 19, 0.4); transform-origin: center; z-index: -1; border-radius: 10px; }
+        @keyframes sunSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .rainbow {
+            position: absolute; width: 150%; height: 60%; border-radius: 50%;
+            top: 70%; left: 50%; transform: translate(-50%, 0);
+            box-shadow: 0 0 0 20px rgba(255, 107, 107, 0.2), 0 0 0 40px rgba(255, 159, 67, 0.2), 0 0 0 60px rgba(254, 202, 87, 0.2), 0 0 0 80px rgba(29, 209, 161, 0.2), 0 0 0 100px rgba(72, 219, 251, 0.2);
+        }
+
+        .cloud-bg {
+            position: absolute; background: #fff; border-radius: 100px; opacity: 0.8;
+            box-shadow: 0 8px 10px rgba(0,0,0,0.1); animation: floatCloud linear infinite;
+        }
+        .cloud-bg::after, .cloud-bg::before { content: ''; position: absolute; background: #fff; border-radius: 50%; }
+        .cloud-bg::after { width: 50%; height: 100%; top: -50%; left: 15%; }
+        .cloud-bg::before { width: 40%; height: 80%; top: -40%; right: 15%; }
+        @keyframes floatCloud { from { transform: translateX(-120%); } to { transform: translateX(120vw); } }
+
+        /* --- EKRANLAR --- */
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            transition: opacity 0.3s;
+        }
+
+        /* --- ANA MENÜ --- */
+        .mascot-container {
+            position: relative; width: 130px; height: 130px; margin-bottom: 10px;
+            animation: mascotJump 2s infinite ease-in-out;
+        }
+        .mascot-body {
+            width: 100%; height: 100%; background: #FF6B6B; border-radius: 40% 40% 15% 15%;
+            border: 5px solid rgba(255,255,255,0.6); box-shadow: inset -10px -10px 20px rgba(0,0,0,0.1);
+            position: relative; display: flex; justify-content: center; align-items: center;
+            animation: mascotSquish 2s infinite ease-in-out;
+        }
+        .mascot-eye { width: 30px; height: 30px; background: #fff; border-radius: 50%; margin: 0 6px; position: relative; margin-top: -20px; animation: mascotBlink 4s infinite; }
+        .mascot-pupil { width: 12px; height: 12px; background: #333; border-radius: 50%; position: absolute; top: 8px; right: 6px; }
+        .mascot-smile { position: absolute; bottom: 30px; width: 35px; height: 15px; border-bottom: 5px solid #fff; border-radius: 50%; }
+        .mascot-cheek { position: absolute; top: 65px; width: 20px; height: 10px; background: rgba(255,0,0,0.2); border-radius: 50%; }
+        @keyframes mascotJump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        @keyframes mascotSquish { 0%, 100% { transform: scale(1.05, 0.95); } 50% { transform: scale(0.95, 1.05); } }
+        @keyframes mascotBlink { 0%, 45%, 55%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.1); } }
+
+        h1.game-title {
+            font-size: 50px; color: #fff; margin: 10px 0 30px 0; text-align: center;
+            text-shadow: 4px 4px 0 #2980b9, 0 0 20px rgba(255,255,255,0.5);
+            animation: titleWobble 3s ease-in-out infinite; width: 100%;
+        }
+        @keyframes titleWobble { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+
+        .menu-buttons-col { display: flex; flex-direction: column; gap: 15px; width: 80%; max-width: 300px; }
+        .menu-btn {
+            background: #fff; color: #FF6B6B; font-family: 'Fredoka One', cursive; font-size: 22px;
+            padding: 15px; border: 4px solid #fff; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 6px 0 #efefef, 0 10px 15px rgba(0,0,0,0.1);
+            transition: transform 0.1s; width: 100%; text-transform: uppercase;
+        }
+        .menu-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #efefef; }
+        .menu-btn.continue { background: #FFD700; color: #fff; border-color: #ffeaa7; box-shadow: 0 6px 0 #d4b100; }
+        .menu-btn.continue:active { box-shadow: 0 2px 0 #d4b100; }
+        .menu-btn.records { background: #a29bfe; color: #fff; border-color: #a29bfe; box-shadow: 0 6px 0 #6c5ce7; }
+
+        /* --- OYUN ALANI --- */
+        #game-wrapper { 
+            display: none; flex-direction: column; justify-content: space-between; 
+            width: 100%; height: 100%; padding: 10px 0 20px 0; z-index: 20;
+        }
+        #game-container {
+            position: relative; width: 95%; max-width: 450px; height: 70vh; margin: 0 auto;
+            border: 6px solid #FFF; border-radius: 20px; background-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); backdrop-filter: blur(5px); overflow: hidden;
+        }
+        canvas { display: block; width: 100%; height: 100%; }
+
+        .game-header {
+            position: absolute; top: 10px; left: 10px; right: 10px;
+            display: flex; justify-content: space-between; align-items: flex-start;
+            pointer-events: none; z-index: 30;
+        }
+        .info-box {
+            background: rgba(255,255,255,0.9); color: #FF6B6B; padding: 6px 12px;
+            border-radius: 12px; font-size: 16px; box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+            display: flex; flex-direction: column;
+        }
+        .score-box {
+            background: #fff; color: #333; font-size: 28px; padding: 5px 20px;
+            border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            position: absolute; left: 50%; transform: translateX(-50%); top: 0;
+        }
+        .timer-box {
+            background: #fff; color: #e74c3c; font-size: 20px; padding: 8px 12px;
+            border-radius: 50%; width: 50px; height: 50px;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.1); border: 3px solid #e74c3c;
+        }
+
+        /* --- MOBİL KONTROLLER --- */
+        #mobile-controls {
+            width: 100%; height: 15vh; display: flex; justify-content: space-evenly; align-items: center; padding: 0 20px;
+        }
+        .touch-btn {
+            width: 80px; height: 80px; background: rgba(255, 255, 255, 0.25);
+            border: 4px solid #fff; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 40px; color: white; box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+            transition: transform 0.1s, background 0.1s; -webkit-user-select: none;
+        }
+        .touch-btn:active { background: rgba(255, 255, 255, 0.5); transform: scale(0.9); }
+        .touch-btn.down { background: rgba(255, 215, 0, 0.3); border-color: #FFD700; }
+        .touch-btn.down:active { background: rgba(255, 215, 0, 0.6); }
+
+        #pause-btn {
+            position: absolute; top: 15px; right: 15px; width: 45px; height: 45px;
+            background: #fff; color: #555; font-size: 20px; border-radius: 12px;
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
+            pointer-events: auto; z-index: 40; box-shadow: 0 4px 0 #ddd;
+        }
+        #pause-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #ddd; }
+
+        /* --- HARİTA (DÜZELTİLDİ) --- */
+        #level-map-screen {
+            display: none; /* Block olarak açılacak */
+            background: linear-gradient(180deg, #74ebd5 0%, #ACB6E5 100%);
+            overflow-y: auto; -webkit-overflow-scrolling: touch;
+        }
+        #map-content {
+            position: relative; width: 100%; height: 500vh; /* Uzunluk */
+            z-index: 10; padding-bottom: 100px; /* Alttaki butondan kurtarmak için */
+        }
+        .map-header-fixed {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: rgba(255,255,255,0.1); backdrop-filter: blur(3px);
+            text-align: center; z-index: 50; padding: 15px 0; pointer-events: none;
+        }
+        .map-title { margin: 0; color: #fff; font-size: 35px; text-shadow: 2px 2px 0 rgba(0,0,0,0.2); }
+        
+        .level-node {
+            position: absolute; width: 60px; height: 60px;
+            background: #fff; border-radius: 50%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-size: 22px; font-weight: bold; color: #FF6B6B;
+            border: 5px solid #fff; box-shadow: 0 6px 0 rgba(0,0,0,0.1);
+            z-index: 100; /* EN ÖNE ALINDI */
+            cursor: pointer; transition: transform 0.2s;
+        }
+        .level-node:active { transform: scale(0.9); }
+        .level-node.locked { background: #bdc3c7; color: #888; border-color: #aaa; }
+        .level-node.completed { background: #2ecc71; color: #fff; border-color: #27ae60; }
+        .level-node.unlocked { background: #3498db; color: #fff; border-color: #2980b9; animation: pulse 1.5s infinite; }
+        
+        .level-path {
+            position: absolute; background: rgba(255,255,255,0.6); height: 12px;
+            transform-origin: 0 50%; z-index: 50; border-radius: 6px;
+        }
+
+        .gold-bubble {
+            position: fixed; top: 70px; right: 20px; width: 80px; height: 80px;
+            background: radial-gradient(circle, #FFD700, #FDB931); border-radius: 50%; border: 4px solid #fff;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 90;
+        }
+
+        .fixed-back-btn {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            z-index: 200; min-width: 180px; box-shadow: 0 6px 0 #c0392b; background: #FF6B6B; color: white;
+        }
+        .fixed-back-btn:active { box-shadow: 0 2px 0 #c0392b; transform: translateX(-50%) translateY(4px); }
+
+        /* --- POP-UP EKRANLAR (MARKET DÜZELTME) --- */
+        .overlay-screen { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 200; flex-direction: column; align-items: center; justify-content: center; }
+        .modal-content { background: #fff; width: 85%; max-width: 350px; border-radius: 25px; padding: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.4); border: 6px solid #89f7fe; }
+        
+        /* Market Yazı Düzeltmesi */
+        .shop-item {
+            background: #f4f4f4; margin: 10px 0; padding: 12px; border-radius: 15px;
+            display: flex; justify-content: space-between; align-items: center; border: 2px solid #eee;
+        }
+        .shop-item-info { text-align: left; display: flex; flex-direction: column; }
+        .shop-item-title { font-size: 16px; color: #333; font-weight: bold; display: block; margin-bottom: 4px; } /* RENK DÜZELDİ */
+        .shop-item-price { font-size: 14px; color: #f39c12; font-weight: bold; }
+        
+        .shop-btn { padding: 8px 16px; font-size: 14px; border-radius: 20px; }
+        
+        /* Diğer */
+        #lang-btn { position: absolute; top: 20px; left: 20px; background: #fff; color: #333; padding: 8px 15px; border-radius: 15px; font-family: 'Fredoka One'; font-size: 18px; border: none; box-shadow: 0 4px 0 #ccc; }
+        #lang-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #ccc; }
+        
+        #mode-alert { display: none; position: absolute; top: 20%; left: 50%; transform: translateX(-50%); background: rgba(255, 255, 255, 0.95); color: #e74c3c; padding: 10px 30px; border-radius: 30px; font-size: 22px; border: 3px solid #e74c3c; z-index: 40; white-space: nowrap; box-shadow: 0 5px 15px rgba(0,0,0,0.2); animation: flashAlert 1s infinite; }
+        @keyframes flashAlert { 0%,100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.1); } }
+    </style>
+</head>
+<body>
+
+    <div class="bg-layer">
+        <div class="sun-character">
+            <div class="sun-face"><div class="sun-glasses"><div class="sun-glasses-bridge"></div></div><div class="sun-smile"></div></div>
+            <div class="sun-ray" style="transform: rotate(0deg);"></div><div class="sun-ray" style="transform: rotate(45deg);"></div><div class="sun-ray" style="transform: rotate(90deg);"></div><div class="sun-ray" style="transform: rotate(135deg);"></div>
+        </div>
+        <div class="rainbow"></div>
+        <div class="cloud-bg" style="width:180px; height:50px; top:10%; left:5%; animation-duration:25s;"></div>
+        <div class="cloud-bg" style="width:250px; height:70px; top:20%; right:-10%; animation-duration:35s;"></div>
+        <div class="cloud-bg" style="width:120px; height:40px; bottom:20%; left:20%; animation-duration:20s;"></div>
+    </div>
+
+    <div id="main-menu" class="screen">
+        <button id="lang-btn" onclick="toggleLanguage()">🇹🇷 TR</button>
+        
+        <div class="mascot-container" style="margin-top: -50px;">
+            <div class="mascot-body">
+                <div class="mascot-eye"><div class="mascot-pupil"></div></div><div class="mascot-eye"><div class="mascot-pupil"></div></div><div class="mascot-smile"></div><div class="mascot-cheek" style="left:15px;"></div><div class="mascot-cheek" style="right:15px;"></div>
+            </div>
+        </div>
+
+        <h1 class="game-title" id="title-text">JELLY TOWERS</h1>
+        
+        <div class="menu-buttons-col">
+            <button class="menu-btn" id="btn-start" onclick="openLevelMap()">START GAME</button>
+            <button class="menu-btn continue" id="btn-continue" onclick="continueLastLevel()">CONTINUE</button>
+            <button class="menu-btn records" id="btn-records" onclick="showRecords()">RECORDS</button>
+        </div>
+    </div>
+
+    <div id="level-map-screen" class="screen">
+        <div class="map-header-fixed"><h2 class="map-title" id="map-title">LEVEL MAP</h2></div>
+        <div class="gold-bubble" onclick="openShop()">
+            <span id="shop-label" style="font-size:10px; opacity:0.9;">SHOP</span>
+            <span style="font-size:20px;">🪙</span>
+            <span id="total-gold-display" style="font-size:16px; font-weight:bold;">0</span>
+        </div>
+        <div id="map-content">
+            </div>
+        <button class="menu-btn fixed-back-btn" id="btn-back-menu" onclick="showMainMenu()">BACK</button>
+    </div>
+
+    <div id="game-wrapper" class="screen">
+        <div id="pause-btn" onclick="togglePause()">II</div>
+        <div id="game-container">
+            <canvas id="gameCanvas"></canvas>
+            <div class="game-header">
+                <div class="info-box" style="align-items: flex-start;">
+                    <span style="font-size:12px; opacity:0.8;"><span id="ui-level-label">Lv:</span> <span id="levelDisplay">1</span></span>
+                    <span style="font-size:14px;"><span id="ui-target-label">Tgt:</span> <span id="targetDisplay">100</span></span>
+                </div>
+                <div class="score-box"><span id="score">0</span></div>
+                <div class="timer-box"><span id="timer">60</span></div>
+            </div>
+            <div id="mode-alert">MODE ALERT</div>
+        </div>
+        <div id="mobile-controls">
+            <div style="display:flex; gap:20px;">
+                <div class="touch-btn" id="btn-left">◀</div>
+                <div class="touch-btn" id="btn-right">▶</div>
+            </div>
+            <div class="touch-btn down" id="btn-down">▼</div>
+        </div>
+    </div>
+
+    <div id="shop-modal" class="overlay-screen">
+        <div class="modal-content">
+            <h2 id="shop-header" style="margin-top:0; color:#333;">🛒 SHOP</h2>
+            <p style="color:#555;"><span id="balance-label">Bal:</span> <span id="shop-balance" style="color:#f39c12; font-weight:bold;">0</span> 🪙</p>
+            
+            <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:15px;">
+                <div class="shop-item">
+                    <div class="shop-item-info">
+                        <span class="shop-item-title" id="ad-item-title">📺 Watch Ad</span>
+                        <span class="shop-item-price" id="ad-item-price">Free 50</span>
+                    </div>
+                    <button class="shop-btn ad-btn" id="btn-watch-ad" onclick="watchAd()" style="background:#3498db; color:white;">WATCH</button>
+                </div>
+                <div class="shop-item">
+                    <div class="shop-item-info">
+                        <span class="shop-item-title" id="skip-item-title">⏩ Skip Level</span>
+                        <span class="shop-item-price">50 Coins</span>
+                    </div>
+                    <button class="shop-btn" id="btn-buy-skip" onclick="buySkipLevel()">BUY</button>
+                </div>
+                <div class="shop-item">
+                    <div class="shop-item-info">
+                        <span class="shop-item-title" id="color-item-title">🎨 Colors</span>
+                        <span class="shop-item-price">50 Coins</span>
+                    </div>
+                    <button class="shop-btn" id="btn-buy-color" onclick="buyNewColors()">BUY</button>
+                </div>
+            </div>
+            
+            <div id="shop-message" style="height:20px; color:#2ecc71; font-size:14px; margin-bottom:10px;"></div>
+            <button class="menu-btn" id="btn-close-shop" onclick="closeShop()" style="background:#e74c3c; color:white; font-size:16px; padding:10px;">CLOSE</button>
+        </div>
+    </div>
+
+    <div id="records-modal" class="overlay-screen">
+        <div class="modal-content">
+            <h2 id="records-header" style="color:#333;">RECORDS</h2>
+            <div id="records-list" style="max-height:200px; overflow-y:auto; text-align:left; color:#555;"></div>
+            <button class="menu-btn" id="btn-close-records" onclick="hideRecords()" style="background:#e74c3c; color:white; font-size:16px; padding:10px; margin-top:10px;">CLOSE</button>
+        </div>
+    </div>
+
+    <div id="pause-menu" class="overlay-screen">
+        <h1 id="paused-title" style="color:white; font-size:40px;">PAUSED</h1>
+        <div class="menu-buttons-col">
+            <button class="menu-btn" id="btn-resume" onclick="togglePause()">RESUME</button>
+            <button class="menu-btn" id="btn-pause-map" onclick="openLevelMap()">MAP</button>
+            <button class="menu-btn records" id="btn-pause-menu" onclick="showMainMenu()">MENU</button>
+        </div>
+    </div>
+
+    <div id="game-over-screen" class="overlay-screen">
+        <div class="sad-jelly-body" style="width:100px; height:100px; margin-bottom:20px;">
+            <div class="sad-eye" style="left:20px; transform:rotate(10deg);"></div><div class="sad-eye" style="right:20px; transform:rotate(-10deg);"></div><div class="sad-mouth"></div><div class="tear" style="left:25px;"></div>
+        </div>
+        <h1 id="fail-title" style="color:white;">FAILED!</h1>
+        <div style="color:#ddd; margin-bottom:20px;"><span id="fail-score-label">Score:</span> <span id="fail-score">0</span></div>
+        <div class="menu-buttons-col">
+            <button class="menu-btn continue" id="btn-fail-retry" onclick="startLevel(level)">RETRY</button>
+            <button class="menu-btn records" id="btn-fail-menu" onclick="showMainMenu()">MENU</button>
+        </div>
+    </div>
+
+    <div id="level-cleared-screen" class="overlay-screen">
+        <div class="happy-jelly-body" style="width:100px; height:100px; margin-bottom:20px;">
+            <div class="happy-eye" style="left:25px;"></div><div class="happy-eye" style="right:25px;"></div><div class="happy-mouth"></div>
+        </div>
+        <h1 id="win-title" style="color:#2ecc71;">VICTORY!</h1>
+        <div style="color:white;"><span id="win-score-label">Score:</span> <span id="win-score">0</span></div>
+        <div style="color:#FFD700; font-size:28px; font-weight:bold; margin:10px 0;">+<span id="win-gold">0</span> GOLD</div>
+        <div class="menu-buttons-col">
+            <button class="menu-btn continue" id="btn-next-level" onclick="nextLevel()">NEXT</button>
+            <button class="menu-btn" id="btn-claim-map" onclick="openLevelMap()">MAP</button>
+        </div>
+    </div>
+
+    <div id="ad-overlay" class="overlay-screen" style="background:#000; z-index:300;">
+        <h1 id="ad-title" style="color:#f1c40f;">ADVERTISEMENT</h1>
+        <div id="ad-timer" style="color:#fff; font-size:40px; margin-top:20px;">3</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const container = document.getElementById('game-container');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        setTimeout(resizeCanvas, 100);
+
+        const keys = { ArrowLeft: false, ArrowRight: false, ArrowDown: false };
+        function initControls() {
+            const setupBtn = (id, key) => {
+                const btn = document.getElementById(id);
+                const activate = (e) => { e.preventDefault(); keys[key] = true; btn.style.transform = "scale(0.9)"; };
+                const deactivate = (e) => { e.preventDefault(); keys[key] = false; btn.style.transform = "scale(1)"; };
+                btn.addEventListener('touchstart', activate, {passive: false});
+                btn.addEventListener('touchend', deactivate, {passive: false});
+                btn.addEventListener('mousedown', activate);
+                btn.addEventListener('mouseup', deactivate);
+            };
+            setupBtn('btn-left', 'ArrowLeft');
+            setupBtn('btn-right', 'ArrowRight');
+            setupBtn('btn-down', 'ArrowDown');
+        }
+        initControls();
+
+        const translations = {
+            en: {
+                title: "JELLY TOWERS", start: "START", continue: "CONTINUE", records: "RECORDS", mapTitle: "LEVEL MAP",
+                shop: "SHOP", backMenu: "BACK", shopHeader: "🛒 SHOP", balance: "Balance:",
+                watchAd: "📺 Watch Ad", freeCoins: "Free 50", skipLevel: "⏩ Skip Level",
+                changeColor: "🎨 Colors", buy: "BUY", max: "MAX", close: "CLOSE",
+                recordsHeader: "🏆 RECORDS", paused: "PAUSED", resume: "RESUME", failed: "FAILED!",
+                dontGiveUp: "Don't give up!", retry: "RETRY", menu: "MENU", victory: "VICTORY!",
+                score: "Score:", nextLevel: "NEXT", claimMap: "MAP",
+                levelLabel: "Lvl:", targetLabel: "Tgt:", recordLabel: "Rec:",
+                modeWitcher: "⚠️ SPIKES!", modeWind: "💨 WINDY!",
+                modeTower: "🏚️ MOVING!", modeGhost: "👻 GHOST!",
+                witcherDrop: "⬇️ AVOID! ⬇️", shopMsgAd: "Thanks! +50",
+                shopMsgSkip: "Skipped!", shopMsgColor: "Changed!",
+                shopMsgPoor: "No Gold!", adTitle: "ADVERTISEMENT"
+            },
+            tr: {
+                title: "JOLE KULELER", start: "BASLA", continue: "DEVAM", records: "REKOR", mapTitle: "HARITA",
+                shop: "MARKET", backMenu: "GERI", shopHeader: "🛒 MARKET", balance: "Bakiye:",
+                watchAd: "📺 Izle", freeCoins: "50 Altin", skipLevel: "⏩ Gec",
+                changeColor: "🎨 Renkler", buy: "AL", max: "SON", close: "KAPAT",
+                recordsHeader: "🏆 REKOR", paused: "DURDU", resume: "DEVAM", failed: "KAYBETTIN!",
+                dontGiveUp: "Pes Etme!", retry: "TEKRAR", menu: "MENU", victory: "ZAFER!",
+                score: "Puan:", nextLevel: "SONRAKI", claimMap: "HARITA",
+                levelLabel: "Bol:", targetLabel: "Hdf:", recordLabel: "Rek:",
+                modeWitcher: "⚠️ DIKEN!", modeWind: "💨 RUZGAR!",
+                modeTower: "🏚️ HAREKET!", modeGhost: "👻 HAYALET!",
+                witcherDrop: "⬇️ BOSLUGA!", shopMsgAd: "Sagol! +50",
+                shopMsgSkip: "Gecildi!", shopMsgColor: "Degisti!",
+                shopMsgPoor: "Yetersiz!", adTitle: "REKLAM"
+            }
+        };
+        let currentLang = 'en';
+
+        const BLOCK_SIZE = 50; 
+        const SCROLL_THRESHOLD = 250; 
+        const OVERLAP_THRESHOLD = 0.5; 
+        const TOTAL_LEVELS = 50; 
+        let dropSpeed = 3.5; let moveSpeed = 6; let score = 0; let currentLevelRecord = 0; let level = 1; 
+        let maxUnlockedLevel = 1; let targetScore = 100; let totalGold = 0; 
+        let isWitcherMode = false; let isWindyMode = false; let isMovingTowerMode = false; let isGhostMode = false;
+        let currentWitcherChance = 0; let currentWitcherSpeedMult = 1; let currentWindForce = 0; let currentTowerSpeed = 0; let currentGhostFreq = 200;
+        let towerMoveSpeed = 1; let towerDirection = 1;
+        const PALETTES = [['#FF9AA2', '#FFB7B2', '#FFDAC1', '#E2F0CB', '#B5EAD7', '#C7CEEA'], ['#e74c3c', '#8e44ad', '#3498db', '#2ecc71', '#f1c40f', '#e67e22'], ['#2c3e50', '#e74c3c', '#ecf0f1', '#3498db', '#2980b9', '#bdc3c7'], ['#F94144', '#F3722C', '#F8961E', '#F9C74F', '#90BE6D', '#43AA8B']];
+        let activePaletteIndex = 0;
+        let timeLeft = 60; let lastTime = 0; let gameOver = false; let isPaused = false; let isCollapsing = false; let animationId;
+        let tower = []; let activeBlock; let clouds = []; 
+
+        const LEVEL_POSITIONS = [];
+        for(let i = 1; i <= TOTAL_LEVELS; i++) {
+            let percentY = 96 - ((i-1) * 1.9);
+            let percentX = 50 + 35 * Math.sin(i * 0.8);
+            LEVEL_POSITIONS.push({ left: percentX, top: percentY });
+        }
+
+        window.onload = function() { 
+            loadProgress(); 
+            document.getElementById('lang-btn').innerText = '🇹🇷 TR'; 
+            updateLanguage(); 
+            showMainMenu(); 
+        };
+
+        function toggleLanguage() { currentLang = currentLang === 'en' ? 'tr' : 'en'; document.getElementById('lang-btn').innerHTML = currentLang === 'en' ? '🇹🇷 TR' : '🇬🇧 EN'; updateLanguage(); }
+        function updateLanguage() {
+            const t = translations[currentLang];
+            const ids = {
+                'title-text': t.title, 'btn-start': t.start, 'btn-records': t.records,
+                'map-title': t.mapTitle, 'shop-label': t.shop, 'btn-back-menu': t.backMenu,
+                'shop-header': t.shopHeader, 'balance-label': t.balance, 'ad-item-title': t.watchAd,
+                'ad-item-price': t.freeCoins, 'btn-watch-ad': "WATCH", 'skip-item-title': t.skipLevel,
+                'color-item-title': t.changeColor, 'btn-close-shop': t.close, 'records-header': t.recordsHeader,
+                'btn-close-records': t.close, 'paused-title': t.paused, 'btn-resume': t.resume,
+                'btn-pause-map': t.mapTitle, 'btn-pause-menu': t.menu, 'fail-title': t.failed,
+                'fail-score-label': t.score, 'fail-msg': t.dontGiveUp, 'btn-fail-retry': t.retry,
+                'btn-fail-menu': t.menu, 'win-title': t.victory, 'win-score-label': t.score,
+                'btn-next-level': t.nextLevel, 'btn-claim-map': t.claimMap, 'ui-level-label': t.levelLabel,
+                'ui-target-label': t.targetLabel, 'ui-record-label': t.recordLabel, 'ad-title': t.adTitle
+            };
+            for(const id in ids) { const el = document.getElementById(id); if(el) el.innerText = ids[id]; }
+            updateContinueButton(); updateShopButtons();
+        }
+        function loadProgress() { maxUnlockedLevel = 50; totalGold = 150000; updateContinueButton(); activePaletteIndex = parseInt(localStorage.getItem('jelly_palette_index')) || 0; updateGoldDisplay(); }
+        function saveProgress() { updateContinueButton(); }
+        function updateContinueButton() { const t = translations[currentLang]; const btn = document.getElementById('btn-continue'); if(maxUnlockedLevel > 1) { btn.innerText = `${t.continue} (${maxUnlockedLevel})`; btn.style.opacity = "1"; btn.style.pointerEvents = "auto"; } else { btn.style.opacity = "0.5"; btn.style.pointerEvents = "none"; } }
+        function updateGoldDisplay() { document.getElementById('total-gold-display').innerText = totalGold; }
+
+        function openShop() { document.getElementById('shop-modal').style.display = 'flex'; document.getElementById('shop-balance').innerText = totalGold; updateShopButtons(); }
+        function closeShop() { document.getElementById('shop-modal').style.display = 'none'; }
+        function updateShopButtons() {
+            const t = translations[currentLang]; const btnSkip = document.getElementById('btn-buy-skip'); const btnColor = document.getElementById('btn-buy-color');
+            btnSkip.disabled = totalGold < 50; btnColor.disabled = totalGold < 50;
+            btnSkip.innerText = maxUnlockedLevel >= TOTAL_LEVELS ? t.max : t.buy; btnColor.innerText = t.buy;
+        }
+        function watchAd() {
+            const t = translations[currentLang]; document.getElementById('ad-overlay').style.display = 'flex'; document.getElementById('shop-modal').style.display = 'none';
+            let s = 3; const timer = setInterval(() => { s--; document.getElementById('ad-timer').innerText = s; if(s <= 0) { clearInterval(timer); document.getElementById('ad-overlay').style.display = 'none'; document.getElementById('shop-modal').style.display = 'flex'; totalGold += 50; saveProgress(); document.getElementById('shop-balance').innerText = totalGold; updateGoldDisplay(); updateShopButtons(); document.getElementById('shop-message').innerText = t.shopMsgAd; } }, 1000);
+        }
+        function buySkipLevel() { const t = translations[currentLang]; if (totalGold >= 50 && maxUnlockedLevel < TOTAL_LEVELS) { totalGold -= 50; maxUnlockedLevel++; saveProgress(); renderMap(); document.getElementById('shop-balance').innerText = totalGold; document.getElementById('shop-message').innerText = t.shopMsgSkip; updateShopButtons(); } else { document.getElementById('shop-message').innerText = t.shopMsgPoor; } }
+        function buyNewColors() { const t = translations[currentLang]; if (totalGold >= 50) { totalGold -= 50; activePaletteIndex = (activePaletteIndex + 1) % PALETTES.length; saveProgress(); document.getElementById('shop-balance').innerText = totalGold; document.getElementById('shop-message').innerText = t.shopMsgColor; updateShopButtons(); } else { document.getElementById('shop-message').innerText = t.shopMsgPoor; } }
+
+        function showRecords() {
+            const list = document.getElementById('records-list'); list.innerHTML = '';
+            for(let i=1; i<=TOTAL_LEVELS; i++) {
+                let rec = localStorage.getItem(`jellyRecord_Level_${i}`);
+                if(rec && parseInt(rec)>0) { let row = document.createElement('div'); row.className='score-row'; row.innerHTML = `<span>Lvl ${i}</span> <span style="color:#2ecc71;">${rec}</span>`; list.appendChild(row); }
+            }
+            document.getElementById('records-modal').style.display = 'flex';
+        }
+        function hideRecords() { document.getElementById('records-modal').style.display = 'none'; }
+
+        function renderMap() {
+            const content = document.getElementById('map-content'); content.innerHTML = '';
+            // Map Path (Simplified for mobile)
+            for(let i=0; i<LEVEL_POSITIONS.length-1; i++) {
+                const p = document.createElement('div'); p.className = 'level-path';
+                const start = LEVEL_POSITIONS[i]; const end = LEVEL_POSITIONS[i+1];
+                p.style.left = (start.left + 15) + '%'; p.style.top = start.top + '%'; // Approx logic
+                p.style.height = '50px'; p.style.width = '6px';
+            }
+            LEVEL_POSITIONS.forEach((pos, idx) => {
+                const lvl = idx + 1; const node = document.createElement('div'); node.className = 'level-node';
+                node.style.left = pos.left + '%'; node.style.top = pos.top + '%';
+                node.style.transform = 'translateX(-50%)';
+                if(lvl <= maxUnlockedLevel) {
+                    node.innerText = lvl; if(lvl < maxUnlockedLevel) node.classList.add('completed'); else node.classList.add('unlocked');
+                    node.onclick = () => startLevel(lvl);
+                } else { node.innerHTML = '🔒'; node.classList.add('locked'); }
+                content.appendChild(node);
+            });
+        }
+
+        function hideAllScreens() { document.querySelectorAll('.screen').forEach(s => s.style.display = 'none'); document.querySelectorAll('.overlay-screen').forEach(o => o.style.display = 'none'); }
+        function showMainMenu() { hideAllScreens(); document.getElementById('main-menu').style.display = 'flex'; resetGameState(); }
+        function openLevelMap() { hideAllScreens(); document.getElementById('level-map-screen').style.display = 'block'; renderMap(); updateGoldDisplay(); setTimeout(() => { const target = document.querySelector('.level-node.unlocked') || document.querySelector('.level-node.completed:last-of-type'); if(target) target.scrollIntoView({ behavior: 'smooth', block: 'center' }); else { document.getElementById('level-map-screen').scrollTop = document.getElementById('level-map-screen').scrollHeight; } }, 100); }
+        function continueLastLevel() { startLevel(maxUnlockedLevel); }
+
+        function startLevel(lvl) {
+            level = lvl; hideAllScreens(); document.getElementById('game-wrapper').style.display = 'flex'; resizeCanvas();
+            isWitcherMode = (level >= 11 && level <= 20); isWindyMode = (level >= 21 && level <= 30); isMovingTowerMode = (level >= 31 && level <= 40); isGhostMode = (level >= 41 && level <= 50);
+            currentWitcherChance = isWitcherMode ? 0.2 + ((level-10)*0.02) : 0;
+            currentWitcherSpeedMult = isWitcherMode ? 1.2 + ((level-10)*0.08) : 1;
+            currentWindForce = isWindyMode ? 1.0 + ((level-20)*0.2) : 0;
+            currentTowerSpeed = isMovingTowerMode ? 1.0 + ((level-30)*0.25) : 0;
+            currentGhostFreq = isGhostMode ? 200 - ((level-40)*15) : 200;
+
+            let blocksNeeded = Math.min(25, 10 + (level - 1));
+            if (blocksNeeded > 20) blocksNeeded = 20 + Math.floor((level - 20) / 5);
+            targetScore = blocksNeeded * 10;
+            let timePerBlock = 3.5; if(level > 30) timePerBlock = 3.2;
+            let calcTime = blocksNeeded * timePerBlock;
+            if (isWitcherMode || isGhostMode) calcTime += 15; if (isWindyMode || isMovingTowerMode) calcTime += 10; if (level <= 5) calcTime = 60;
+            timeLeft = Math.ceil(calcTime);
+            score = 0; dropSpeed = 3.5 + (Math.min(level, 50) * 0.20);
+            gameOver = false; isPaused = false; isCollapsing = false;
+            currentLevelRecord = parseInt(localStorage.getItem(`jellyRecord_Level_${level}`)) || 0;
+            const t = translations[currentLang]; let txt = ""; if(isWitcherMode) txt = t.modeWitcher; else if(isWindyMode) txt = t.modeWind; else if(isMovingTowerMode) txt = t.modeTower; else if(isGhostMode) txt = t.modeGhost;
+            const alertEl = document.getElementById('mode-alert'); if(txt) { alertEl.innerText = txt; alertEl.style.display='block'; setTimeout(()=>alertEl.style.display='none', 3000); } else { alertEl.style.display='none'; }
+            updateUI(); tower = []; tower.push({ x: (canvas.width/2)-50, y: canvas.height-40, width: 100, height: 40, color: '#95a5a6', isBase: true, scaleX: 1, scaleY: 1, vx:0, vy:0, rotation:0 }); spawnNewBlock(); lastTime = Date.now(); if(animationId) cancelAnimationFrame(animationId); gameLoop();
+        }
+
+        function togglePause() { if(gameOver || isCollapsing) return; isPaused = !isPaused; document.getElementById('pause-menu').style.display = isPaused ? 'flex' : 'none'; lastTime = Date.now(); }
+        function nextLevel() { if(level < TOTAL_LEVELS) startLevel(level+1); else openLevelMap(); }
+        function updateUI() { document.getElementById('score').innerText = score; document.getElementById('levelDisplay').innerText = level; document.getElementById('targetDisplay').innerText = targetScore; }
+        function resetGameState() { gameOver = true; isPaused = true; if(animationId) cancelAnimationFrame(animationId); }
+
+        function spawnNewBlock() {
+            let isWitcher = isWitcherMode && Math.random() < currentWitcherChance;
+            activeBlock = { x: Math.random() * (canvas.width - BLOCK_SIZE), y: -100, width: BLOCK_SIZE, height: BLOCK_SIZE, color: isWitcher ? '#2c3e50' : getRandomColor(), isWitcher: isWitcher, scaleX: 1, scaleY: 1, rotation: 0, vx:0, vy:0 };
+            if(isWitcher) { const alertEl = document.getElementById('mode-alert'); alertEl.innerText = translations[currentLang].witcherDrop; alertEl.style.display='block'; } else if (!isWindyMode && !isMovingTowerMode && !isGhostMode) { document.getElementById('mode-alert').style.display='none'; }
+        }
+        function getRandomColor() { const c = PALETTES[activePaletteIndex]; return c[Math.floor(Math.random()*c.length)]; }
+
+        function update() {
+            if(isPaused || gameOver) return;
+            let now = Date.now();
+            if(now - lastTime >= 1000) { timeLeft--; document.getElementById('timer').innerText = timeLeft; if(timeLeft <= 0) endGame(translations[currentLang].failed, false); lastTime = now; }
+            if(isWindyMode) activeBlock.x += Math.sin(now/1000) * currentWindForce;
+            if(isMovingTowerMode) { let base = tower[0]; if(base.x <= 0 || base.x + base.width >= canvas.width) towerDirection *= -1; let shift = currentTowerSpeed * towerDirection; tower.forEach(b => b.x += shift); }
+            if(keys.ArrowLeft && activeBlock.x > 0) activeBlock.x -= moveSpeed;
+            if(keys.ArrowRight && activeBlock.x + activeBlock.width < canvas.width) activeBlock.x += moveSpeed;
+            let speed = keys.ArrowDown ? dropSpeed * 3 : dropSpeed; if(activeBlock.isWitcher) speed *= currentWitcherSpeedMult;
+            activeBlock.y += speed;
+            let topBlock = tower[tower.length-1];
+            if(activeBlock.y + BLOCK_SIZE >= topBlock.y && activeBlock.y < topBlock.y + 20) {
+                let start = Math.max(activeBlock.x, topBlock.x); let end = Math.min(activeBlock.x + BLOCK_SIZE, topBlock.x + topBlock.width);
+                if(end > start) {
+                    if(activeBlock.isWitcher) { triggerCollapse(); } else {
+                        let needed = (level > 20) ? 0.4 : 0.5;
+                        if((end-start) >= activeBlock.width * needed) {
+                            activeBlock.y = topBlock.y - BLOCK_SIZE; tower.push({...activeBlock}); score += 10;
+                            if(score >= targetScore) { completeLevel(); return; }
+                            if(activeBlock.y < SCROLL_THRESHOLD) { let diff = SCROLL_THRESHOLD - activeBlock.y; tower.forEach(b => b.y += diff); }
+                            if(tower.length > 15) tower.shift(); spawnNewBlock();
+                        } else { triggerCollapse(); }
+                    }
+                }
+            }
+            if(activeBlock.y > canvas.height) { if(activeBlock.isWitcher) spawnNewBlock(); else triggerCollapse(); }
+        }
+        function triggerCollapse() { isCollapsing = true; gameOver = true; setTimeout(() => endGame(translations[currentLang].failed), 800); }
+        function completeLevel() { gameOver = true; isCollapsing = false; let earned = 0; if(level === maxUnlockedLevel) { earned = Math.floor(targetScore * 0.1); totalGold += earned; if(level < TOTAL_LEVELS) maxUnlockedLevel++; } saveProgress(); document.getElementById('win-score').innerText = score; document.getElementById('win-gold').innerText = earned; document.getElementById('level-cleared-screen').style.display = 'flex'; }
+        function endGame(msg) { document.getElementById('fail-score').innerText = score; document.getElementById('game-over-screen').style.display = 'flex'; }
+        function draw() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            tower.forEach(b => drawBlock(b)); if(!isCollapsing) drawBlock(activeBlock);
+        }
+        function drawBlock(b) {
+            if(isGhostMode && b === activeBlock) { let alpha = 0.5 + 0.8 * Math.sin(Date.now() / currentGhostFreq); ctx.globalAlpha = Math.max(0, Math.min(1, alpha)); } else { ctx.globalAlpha = 1; }
+            ctx.fillStyle = b.color; const r = 8; ctx.beginPath(); ctx.moveTo(b.x+r, b.y); ctx.lineTo(b.x+b.width-r, b.y); ctx.quadraticCurveTo(b.x+b.width, b.y, b.x+b.width, b.y+r); ctx.lineTo(b.x+b.width, b.y+b.height-r); ctx.quadraticCurveTo(b.x+b.width, b.y+b.height, b.x+b.width-r, b.y+b.height); ctx.lineTo(b.x+r, b.y+b.height); ctx.quadraticCurveTo(b.x, b.y+b.height, b.x, b.y+b.height-r); ctx.lineTo(b.x, b.y+r); ctx.quadraticCurveTo(b.x, b.y, b.x+r, b.y); ctx.closePath(); ctx.fill(); ctx.strokeStyle = b.isWitcher ? "#000" : "#fff"; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = "#333"; if(b.isWitcher) { ctx.beginPath(); ctx.arc(b.x+15, b.y+20, 3, 0, 6.28); ctx.fill(); ctx.beginPath(); ctx.arc(b.x+35, b.y+20, 3, 0, 6.28); ctx.fill(); } else if (!b.isBase) { ctx.beginPath(); ctx.arc(b.x+15, b.y+20, 4, 0, 6.28); ctx.fill(); ctx.beginPath(); ctx.arc(b.x+35, b.y+20, 4, 0, 6.28); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(b.x+13, b.y+18, 1.5, 0, 6.28); ctx.fill(); ctx.beginPath(); ctx.arc(b.x+33, b.y+18, 1.5, 0, 6.28); ctx.fill(); } ctx.globalAlpha = 1;
+        }
+        function gameLoop() { update(); draw(); if(!gameOver) animationId = requestAnimationFrame(gameLoop); }
+        document.addEventListener('keydown', (e) => { if(e.key === 'ArrowLeft') keys.ArrowLeft = true; if(e.key === 'ArrowRight') keys.ArrowRight = true; if(e.key === 'ArrowDown') keys.ArrowDown = true; });
+        document.addEventListener('keyup', (e) => { if(e.key === 'ArrowLeft') keys.ArrowLeft = false; if(e.key === 'ArrowRight') keys.ArrowRight = false; if(e.key === 'ArrowDown') keys.ArrowDown = false; });
+    </script>
+</body>
+</html>
